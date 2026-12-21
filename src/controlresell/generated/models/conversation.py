@@ -25,6 +25,7 @@ class Conversation:
         account_id (UUID):
         unread (bool):
         pinned (bool):
+        ai_enabled (bool):
         updated_at (datetime.datetime):
         platform (None | str | Unset):
         buyer_login (None | str | Unset):
@@ -37,6 +38,7 @@ class Conversation:
     account_id: UUID
     unread: bool
     pinned: bool
+    ai_enabled: bool
     updated_at: datetime.datetime
     platform: None | str | Unset = UNSET
     buyer_login: None | str | Unset = UNSET
@@ -55,6 +57,8 @@ class Conversation:
         unread = self.unread
 
         pinned = self.pinned
+
+        ai_enabled = self.ai_enabled
 
         updated_at = self.updated_at.isoformat()
 
@@ -100,6 +104,7 @@ class Conversation:
                 "accountId": account_id,
                 "unread": unread,
                 "pinned": pinned,
+                "aiEnabled": ai_enabled,
                 "updatedAt": updated_at,
             }
         )
@@ -128,6 +133,8 @@ class Conversation:
         unread = d.pop("unread")
 
         pinned = d.pop("pinned")
+
+        ai_enabled = d.pop("aiEnabled")
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updatedAt"))
 
@@ -197,6 +204,7 @@ class Conversation:
             account_id=account_id,
             unread=unread,
             pinned=pinned,
+            ai_enabled=ai_enabled,
             updated_at=updated_at,
             platform=platform,
             buyer_login=buyer_login,

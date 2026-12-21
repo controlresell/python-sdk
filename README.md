@@ -4,7 +4,7 @@ Python client for the [ControlResell](https://controlresell.com) public API (Pyt
 
 ## Install
 
-From the 1.0.0 release, on [PyPI](https://pypi.org/project/controlresell-sdk/):
+From the 1.2.0 release, on [PyPI](https://pypi.org/project/controlresell-sdk/):
 
 ```sh
 pip install controlresell-sdk
@@ -48,6 +48,13 @@ created = client.webhooks.create_endpoint(WebhookEndpointCreateRequest(url="http
 print(created.endpoint.id, created.secret)  # the signing secret, shown once (client.webhooks.secret(id) reads it again)
 for event in client.webhooks.iter_events(types=["item.sold"]):
     print(event.type_, event.data["itemId"])
+
+# More resources, same conventions (typed requests, iterators, `idempotency_key=` on every POST):
+# me (update, subscription, goals), accounts (delete, unlock, lift_restriction, closet_promotion), items (analyze, analysis,
+# history, price_estimation, update_listings, cancel_action, purchase prices), conversations (items, answer_offer, set_ai,
+# shipping_extension), orders (label_settings, make_invoice), files.import_url, notifications, saved_filters, activity, ai_photos.
+for event in client.activity.iter(kinds=["order"]):
+    print(event.kind)
 ```
 
 Retries (rate limits, 502/503/504, network errors), `Idempotency-Key` on every `POST`, cursor pagination with plain iterators and typed errors (`NotFoundError`, `RateLimitError`...) are built in. The client is generated from the API's OpenAPI document (`scripts/generate.sh`, code in `src/controlresell/generated`).

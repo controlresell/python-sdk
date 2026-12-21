@@ -627,3 +627,176 @@ def test_files_upload_raises_a_typed_error_when_the_put_is_refused():
     _, sdk = client(handler)
     with pytest.raises(PermissionDeniedError):
         sdk.files.upload(b"abc", "a.jpg", "image/jpeg")
+
+
+UID = "0192f3c1-0000-7000-8000-000000000001"
+SAVED_FILTER = {"id": UID, "criteria": {}}
+AI_PHOTO = {
+    "id": UID, "sourceFileId": UID, "type": "x", "credits": 1, "status": "x", "aiGenerated": True,
+    "conditionChecked": True, "createdAt": "2026-10-24T00:00:00Z",
+}
+MESSAGE = {
+    "id": UID, "conversationId": UID, "author": "x", "type": "x", "status": "x", "createdAt": "2026-10-24T00:00:00Z",
+}
+
+
+def new_route_body(request):
+    """A valid response for the new routes, by path."""
+    path = request.url.path
+    if path.endswith("/subscription") or path.endswith("/subscription/pause"):
+        return {"state": "x", "plans": [], "limits": [], "features": []}
+    if path.endswith("/goals"):
+        return {}
+    if path.endswith("/notifications/settings"):
+        return {"switches": {}, "dailyRecapHour": 1}
+    if path.endswith("/closet-promotion"):
+        return {"accountId": UID, "auto": True, "autoAllowed": True, "pending": True, "canBuy": True, "history": []}
+    if path.endswith("/analysis"):
+        return {"itemId": 1, "status": "x"}
+    if path.endswith("/price-estimation"):
+        return {"itemId": 1}
+    if path.endswith("/history"):
+        return {"data": [], "nextCursor": None}
+    if "/platform-listings/" in path:
+        return {"platform": "x"}
+    if "/listings/" in path:
+        return {"itemId": 1, "action": "x", "accountIds": [], "scheduledAt": "2026-10-24T00:00:00Z"}
+    if "/offers/" in path:
+        return MESSAGE
+    if path.endswith("/shipping-extension"):
+        return {"state": "x"}
+    if path.endswith("/label-settings"):
+        return {"disableAutomaticLabelCreation": True, "dropOffType": "x", "titleType": "x"}
+    if path.endswith("/files/import"):
+        return {"id": UID, "url": "x", "createdAt": "2026-10-24T00:00:00Z"}
+    if path.endswith("/invoice"):
+        return {"id": UID, "number": "x", "orderId": UID, "status": "x", "issueDate": "2026-10-24T00:00:00Z",
+                "total": {"amount": "x", "currency": "x"}}
+    if "/ai-photos/" in path:
+        return AI_PHOTO
+    return SAVED_FILTER
+
+
+def new_route_status(request):
+    """The success status of the new routes that do not answer 200."""
+    key = (request.method, request.url.path)
+    if key == ("POST", "/api/public/v1/saved-filters") or key == ("POST", "/api/public/v1/files/import"):
+        return 201
+    if key == ("POST", "/api/public/v1/items/42/analysis") or request.url.path.startswith("/api/public/v1/items/42/listings/"):
+        return 202
+    return 200
+
+
+def test_activity_iter_follows_the_cursor_with_the_same_filters():
+    event = {"id": "x", "kind": "order", "status": "x", "at": "2026-10-24T00:00:00Z"}
+    requests, sdk = client(
+        lambda r: reply({"data": [event], "nextCursor": "c2"}) if "cursor" not in r.url.params
+        else reply({"data": [event], "nextCursor": None})
+    )
+    assert len(list(sdk.activity.iter(kinds=["order"], limit=10))) == 2
+    assert requests[0].url.path == "/api/public/v1/activity"
+    assert requests[0].url.params["kinds"] == "order" and requests[0].url.params["limit"] == "10"
+    assert requests[1].url.params["cursor"] == "c2" and requests[1].url.params["kinds"] == "order"
+
+
+def test_saved_filters_iter_create_update_and_delete():
+    def handler(request):
+        if request.method == "DELETE":
+            return httpx.Response(204)
+        if request.method == "GET":
+            return reply({"data": [SAVED_FILTER], "nextCursor": None})
+        return reply(SAVED_FILTER, 201 if request.method == "POST" else 200)
+
+    requests, sdk = client(handler)
+    from controlresell.generated.models import SavedFilterCreateRequest, SavedFilterUpdateRequest
+
+    assert len(list(sdk.saved_filters.iter())) == 1
+    sdk.saved_filters.create(SavedFilterCreateRequest.from_dict({"criteria": {}}))
+    sdk.saved_filters.update(UID, SavedFilterUpdateRequest.from_dict({"criteria": {}}))
+    sdk.saved_filters.delete(UID)
+    assert [(r.method, r.url.path) for r in requests] == [
+        ("GET", "/api/public/v1/saved-filters"),
+        ("POST", "/api/public/v1/saved-filters"),
+        ("PUT", f"/api/public/v1/saved-filters/{UID}"),
+        ("DELETE", f"/api/public/v1/saved-filters/{UID}"),
+    ]
+    assert requests[1].headers[IDEMPOTENCY_KEY_HEADER]
+
+
+def test_a_new_write_keeps_the_same_idempotency_key_across_retries_and_uses_the_given_one():
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(503) if len(calls) == 1 else reply(new_route_body(request))
+
+    requests, sdk = client(handler)
+    sdk.ai_photos.keep(UID)
+    assert len(requests) == 2
+    assert requests[0].headers[IDEMPOTENCY_KEY_HEADER] == requests[1].headers[IDEMPOTENCY_KEY_HEADER]
+    sdk.orders.make_invoice(UID, idempotency_key="my-key")
+    assert requests[2].headers[IDEMPOTENCY_KEY_HEADER] == "my-key"
+
+
+def test_ai_photos_iter_sends_the_item_and_follows_the_cursor():
+    requests, sdk = client(
+        lambda r: reply({"data": [AI_PHOTO], "nextCursor": "c2"}) if "cursor" not in r.url.params
+        else reply({"data": [AI_PHOTO], "nextCursor": None})
+    )
+    assert len(list(sdk.ai_photos.iter(42))) == 2
+    assert requests[0].url.params["itemId"] == "42" and requests[1].url.params["itemId"] == "42"
+    assert requests[1].url.params["cursor"] == "c2"
+
+
+def test_the_new_routes_use_their_verb_and_path():
+    from controlresell.generated.models import (
+        AnswerOfferRequest,
+        ItemAnalysisRequest,
+        PlatformListingUpdateRequest,
+        SubscriptionPauseRequest,
+    )
+
+    requests, sdk = client(lambda r: reply(new_route_body(r), new_route_status(r)))
+    sdk.me.subscription()
+    sdk.me.pause_subscription(SubscriptionPauseRequest.from_dict({"months": 1}))
+    sdk.me.resume_subscription()
+    sdk.me.goals()
+    sdk.notifications.settings()
+    sdk.accounts.closet_promotion(UID)
+    sdk.items.analyze(42, ItemAnalysisRequest())
+    sdk.items.analysis(42)
+    sdk.items.price_estimation(42)
+    sdk.items.history(42, limit=5)
+    sdk.items.update_platform_listing(42, "vinted", PlatformListingUpdateRequest())
+    sdk.items.delete_listing(42, UID)
+    sdk.conversations.answer_offer(UID, UID, AnswerOfferRequest.from_dict({"accept": True}))
+    sdk.conversations.shipping_extension(UID)
+    sdk.orders.label_settings()
+    sdk.files.import_url("https://example.com/a.jpg")
+    assert [(r.method, r.url.path) for r in requests] == [
+        ("GET", "/api/public/v1/subscription"),
+        ("PUT", "/api/public/v1/subscription/pause"),
+        ("DELETE", "/api/public/v1/subscription/pause"),
+        ("GET", "/api/public/v1/goals"),
+        ("GET", "/api/public/v1/notifications/settings"),
+        ("GET", f"/api/public/v1/accounts/{UID}/closet-promotion"),
+        ("POST", "/api/public/v1/items/42/analysis"),
+        ("GET", "/api/public/v1/items/42/analysis"),
+        ("GET", "/api/public/v1/items/42/price-estimation"),
+        ("GET", "/api/public/v1/items/42/history"),
+        ("PATCH", "/api/public/v1/items/42/platform-listings/vinted"),
+        ("DELETE", f"/api/public/v1/items/42/listings/{UID}"),
+        ("PUT", f"/api/public/v1/conversations/{UID}/offers/{UID}"),
+        ("GET", f"/api/public/v1/conversations/{UID}/shipping-extension"),
+        ("GET", "/api/public/v1/orders/label-settings"),
+        ("POST", "/api/public/v1/files/import"),
+    ]
+    assert json.loads(requests[-1].content) == {"url": "https://example.com/a.jpg"}
+
+
+def test_unlock_resolves_on_204_and_a_conflict_is_typed():
+    requests, sdk = client(lambda r: httpx.Response(204) if r.url.path.endswith("/lock") else reply(envelope("account_locked"), 409))
+    sdk.accounts.unlock(UID)
+    assert requests[0].method == "DELETE" and requests[0].url.path == f"/api/public/v1/accounts/{UID}/lock"
+    with pytest.raises(ConflictError):
+        sdk.accounts.lift_restriction(UID)
