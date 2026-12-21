@@ -95,9 +95,9 @@ def sync_detailed(
     """List the shipping labels still to ship
 
      The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the
-    seller, order not marked prepared), oldest order first, one page at a time. Each label names its
-    order. The links are signed and expire: read them again rather than storing them. Requires
-    `orders:read`.
+    seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a
+    time. Each label names its order. The links are signed and expire: read them again rather than
+    storing them. Requires `orders:read`.
 
     Args:
         limit (int | Unset):  Default: 50.
@@ -132,9 +132,9 @@ def sync(
     """List the shipping labels still to ship
 
      The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the
-    seller, order not marked prepared), oldest order first, one page at a time. Each label names its
-    order. The links are signed and expire: read them again rather than storing them. Requires
-    `orders:read`.
+    seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a
+    time. Each label names its order. The links are signed and expire: read them again rather than
+    storing them. Requires `orders:read`.
 
     Args:
         limit (int | Unset):  Default: 50.
@@ -164,9 +164,9 @@ async def asyncio_detailed(
     """List the shipping labels still to ship
 
      The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the
-    seller, order not marked prepared), oldest order first, one page at a time. Each label names its
-    order. The links are signed and expire: read them again rather than storing them. Requires
-    `orders:read`.
+    seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a
+    time. Each label names its order. The links are signed and expire: read them again rather than
+    storing them. Requires `orders:read`.
 
     Args:
         limit (int | Unset):  Default: 50.
@@ -199,9 +199,9 @@ async def asyncio(
     """List the shipping labels still to ship
 
      The shipping labels of the seller's orders waiting to be shipped (label ordered or sent to the
-    seller, order not marked prepared), oldest order first, one page at a time. Each label names its
-    order. The links are signed and expire: read them again rather than storing them. Requires
-    `orders:read`.
+    seller, order not marked prepared, sold within the last 21 days), oldest order first, one page at a
+    time. Each label names its order. The links are signed and expire: read them again rather than
+    storing them. Requires `orders:read`.
 
     Args:
         limit (int | Unset):  Default: 50.

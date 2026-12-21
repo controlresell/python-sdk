@@ -95,7 +95,8 @@ def sync_detailed(
 
      Deletes one item of the seller's stock, with its photos links, labels and history. An item still
     online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without
-    ControlResell. Requires `items:write`.
+    ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires
+    `items:write`.
 
     Args:
         id (int):
@@ -128,7 +129,8 @@ def sync(
 
      Deletes one item of the seller's stock, with its photos links, labels and history. An item still
     online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without
-    ControlResell. Requires `items:write`.
+    ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires
+    `items:write`.
 
     Args:
         id (int):
@@ -156,7 +158,8 @@ async def asyncio_detailed(
 
      Deletes one item of the seller's stock, with its photos links, labels and history. An item still
     online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without
-    ControlResell. Requires `items:write`.
+    ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires
+    `items:write`.
 
     Args:
         id (int):
@@ -187,7 +190,8 @@ async def asyncio(
 
      Deletes one item of the seller's stock, with its photos links, labels and history. An item still
     online on a marketplace is refused (`409 item_still_listed`): its listings would stay online without
-    ControlResell. Requires `items:write`.
+    ControlResell; delete them first with `DELETE /items/{id}/listings/{listingId}`. Requires
+    `items:write`.
 
     Args:
         id (int):

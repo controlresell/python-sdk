@@ -14,24 +14,61 @@ import httpx
 
 from . import __version__
 from .errors import ControlResellConnectionError, error_of
-from .generated.api.accounts import get_account, list_accounts
+from .generated.api.accounts import (
+    delete_account,
+    get_account,
+    get_closet_promotion,
+    lift_account_restriction,
+    list_accounts,
+    set_closet_promotion_auto,
+    unlock_account,
+)
+from .generated.api.activity import list_activity
+from .generated.api.ai_photos import (
+    create_ai_photo,
+    discard_ai_photo,
+    get_ai_photo,
+    get_ai_photo_offer,
+    keep_ai_photo,
+    list_ai_photos,
+    list_ai_republication_backgrounds,
+)
 from .generated.api.conversations import (
+    answer_offer,
     get_conversation,
+    get_shipping_extension,
+    list_conversation_items,
     list_conversation_messages,
     list_conversations,
+    request_shipping_extension,
     send_message,
     send_offer,
+    set_conversation_ai,
 )
 from .generated.api.items import (
+    analyze_item,
+    apply_purchase_prices,
+    cancel_item_action,
     create_item,
+    create_item_from_photos,
     delete_item,
+    delete_item_listing,
     drop_item_price,
+    get_ai_analysis_settings,
     get_item,
+    get_item_analysis,
+    get_item_price_estimation,
+    list_item_history,
     list_item_listings,
     list_items,
     publish_item,
     republish_item,
+    simulate_item_price_estimation,
+    simulate_purchase_prices,
+    update_ai_analysis_settings,
     update_item,
+    update_item_listings,
+    update_platform_listing,
 )
 from .generated.api.catalogs import (
     get_catalog_category,
@@ -45,7 +82,7 @@ from .generated.api.catalogs import (
     list_catalog_sizes,
 )
 from .generated.api.customers import get_customer, list_customers
-from .generated.api.files import get_file, upload_file
+from .generated.api.files import get_file, import_file, upload_file
 from .generated.api.favorites import list_favorites, list_item_favorites
 from .generated.api.webhooks import (
     create_webhook_endpoint,
@@ -62,12 +99,50 @@ from .generated.api.webhooks import (
     test_webhook_endpoint,
     update_webhook_endpoint,
 )
-from .generated.api.me import get_me
-from .generated.api.orders import get_order, list_labels_to_ship, list_order_labels, list_orders
+from .generated.api.me import (
+    cancel_subscription,
+    get_goals,
+    get_me,
+    get_subscription,
+    pause_subscription,
+    resume_subscription,
+    undo_subscription_cancellation,
+    update_goals,
+    update_me,
+)
+from .generated.api.notifications import get_notification_settings, update_notification_settings
+from .generated.api.saved_filters import (
+    create_saved_filter,
+    delete_saved_filter,
+    list_saved_filters,
+    update_saved_filter,
+)
+from .generated.api.orders import (
+    get_label_settings,
+    get_order,
+    list_labels_to_ship,
+    list_order_labels,
+    list_orders,
+    make_order_invoice,
+    update_label_settings,
+)
 from .generated.client import AuthenticatedClient
 from .generated.models import (
     Account,
     AccountPage,
+    ActivityEvent,
+    ActivityPage,
+    AiAnalysisSettings,
+    AiAnalysisSettingsUpdateRequest,
+    AiPhoto,
+    AiPhotoCreateRequest,
+    AiPhotoOffer,
+    AiPhotoPage,
+    AiRepublicationBackground,
+    AiRepublicationBackgroundPage,
+    AnswerOfferRequest,
+    CancelActionRequest,
+    CanceledAction,
     CatalogBrand,
     CatalogBrandPage,
     CatalogCategory,
@@ -77,34 +152,70 @@ from .generated.models import (
     CatalogSizePage,
     CatalogValue,
     CatalogValuePage,
+    ClosetPromotion,
+    ClosetPromotionAutoRequest,
     Conversation,
+    ConversationAiRequest,
+    ConversationItemPage,
     ConversationPage,
     CreatedWebhookEndpoint,
     Customer,
     CustomerPage,
     Favorite,
+    FavoritePage,
     File,
+    FileImportRequest,
     FileUpload,
     FileUploadRequest,
-    FavoritePage,
+    Goals,
+    GoalsUpdateRequest,
     Item,
+    ItemAnalysis,
+    ItemAnalysisRequest,
     ItemCreateRequest,
+    ItemFromPhotosRequest,
+    ItemHistoryEntry,
+    ItemHistoryPage,
     ItemPage,
+    ItemPriceEstimation,
+    ItemPriceSimulationRequest,
     ItemUpdateRequest,
+    LabelSettings,
+    LabelSettingsUpdateRequest,
     ListingPage,
     Me,
+    MeUpdateRequest,
     Message,
     MessagePage,
+    NotificationSettings,
+    NotificationSettingsUpdateRequest,
     Order,
+    OrderInvoice,
     OrderLabel,
     OrderLabelPage,
     OrderPage,
+    PlatformListing,
+    PlatformListingUpdateRequest,
     PriceDropRequest,
     PublishRequest,
+    PurchasePriceApplication,
+    PurchasePriceApplicationRequest,
+    PurchasePriceSimulation,
+    PurchasePriceSimulationRequest,
     RepublishRequest,
+    SavedFilter,
+    SavedFilterCreateRequest,
+    SavedFilterPage,
+    SavedFilterUpdateRequest,
     ScheduledAction,
     SendMessageRequest,
     SendOfferRequest,
+    ShippingExtension,
+    ShippingExtensionRequest,
+    Subscription,
+    SubscriptionCancellationRequest,
+    SubscriptionPauseRequest,
+    UpdateListingsRequest,
     WebhookDelivery,
     WebhookDeliveryPage,
     WebhookEndpoint,
@@ -180,6 +291,10 @@ class ControlResell:
         self.favorites = _Favorites(self)
         self.catalogs = _Catalogs(self)
         self.webhooks = _Webhooks(self)
+        self.notifications = _Notifications(self)
+        self.saved_filters = _SavedFilters(self)
+        self.activity = _Activity(self)
+        self.ai_photos = _AiPhotos(self)
 
     @property
     def http(self) -> httpx.Client:
@@ -235,6 +350,170 @@ class _Me:
         """The seller the API key acts for."""
         return self._sdk._call(get_me)  # noqa: SLF001
 
+    def update(self, body: MeUpdateRequest) -> Me:
+        """Updates the given fields of the seller's settings."""
+        return self._sdk._call(update_me, body=body)  # noqa: SLF001
+
+    def subscription(self) -> Subscription:
+        """The seller's subscription."""
+        return self._sdk._call(get_subscription)  # noqa: SLF001
+
+    def cancel_subscription(self, body: SubscriptionCancellationRequest) -> Subscription:
+        """Cancels the subscription at the end of the current period."""
+        return self._sdk._call(cancel_subscription, body=body)  # noqa: SLF001
+
+    def undo_subscription_cancellation(self) -> Subscription:
+        """Undoes a pending cancellation of the subscription."""
+        return self._sdk._call(undo_subscription_cancellation)  # noqa: SLF001
+
+    def pause_subscription(self, body: SubscriptionPauseRequest) -> Subscription:
+        """Pauses the subscription."""
+        return self._sdk._call(pause_subscription, body=body)  # noqa: SLF001
+
+    def resume_subscription(self) -> Subscription:
+        """Resumes a paused subscription."""
+        return self._sdk._call(resume_subscription)  # noqa: SLF001
+
+    def goals(self) -> Goals:
+        """The seller's goals."""
+        return self._sdk._call(get_goals)  # noqa: SLF001
+
+    def update_goals(self, body: GoalsUpdateRequest) -> Goals:
+        """Updates the given goals of the seller."""
+        return self._sdk._call(update_goals, body=body)  # noqa: SLF001
+
+
+class _Notifications:
+    """The seller's notification settings."""
+
+    def __init__(self, sdk: ControlResell) -> None:
+        self._sdk = sdk
+
+    def settings(self) -> NotificationSettings:
+        return self._sdk._call(get_notification_settings)  # noqa: SLF001
+
+    def update_settings(self, body: NotificationSettingsUpdateRequest) -> NotificationSettings:
+        """Updates the given settings (the ones left out are kept)."""
+        return self._sdk._call(update_notification_settings, body=body)  # noqa: SLF001
+
+
+class _SavedFilters:
+    """The seller's saved item filters."""
+
+    def __init__(self, sdk: ControlResell) -> None:
+        self._sdk = sdk
+
+    def list(self, *, limit: int | None = None, cursor: str | None = None) -> SavedFilterPage:
+        """One page of saved filters."""
+        return self._sdk._call(list_saved_filters, **_query(limit=limit, cursor=cursor))  # noqa: SLF001
+
+    def iter(self, *, limit: int | None = None) -> Iterator[SavedFilter]:
+        """Every saved filter, page after page."""
+        return paginate(lambda cursor: self.list(limit=limit, cursor=cursor))
+
+    def create(self, body: SavedFilterCreateRequest, *, idempotency_key: str | None = None) -> SavedFilter:
+        """Creates a saved filter."""
+        return self._sdk._call(  # noqa: SLF001
+            create_saved_filter, body=body, idempotency_key=_key(idempotency_key)
+        )
+
+    def update(self, id: UUID | str, body: SavedFilterUpdateRequest) -> SavedFilter:
+        """Replaces a saved filter."""
+        return self._sdk._call(update_saved_filter, id=UUID(str(id)), body=body)  # noqa: SLF001
+
+    def delete(self, id: UUID | str) -> None:
+        self._sdk._call(delete_saved_filter, id=UUID(str(id)))  # noqa: SLF001
+
+
+class _Activity:
+    """The feed of what happened on the seller's accounts."""
+
+    def __init__(self, sdk: ControlResell) -> None:
+        self._sdk = sdk
+
+    def list(
+        self,
+        *,
+        limit: int | None = None,
+        cursor: str | None = None,
+        from_: datetime.datetime | None = None,
+        to: datetime.datetime | None = None,
+        kinds: list[str] | None = None,
+        account_id: UUID | str | None = None,
+    ) -> ActivityPage:
+        """One page of the activity feed, the most recent first (``from_`` inclusive, ``to`` exclusive)."""
+        account = UUID(str(account_id)) if account_id is not None else None
+        return self._sdk._call(  # noqa: SLF001
+            list_activity,
+            **_query(limit=limit, cursor=cursor, from_=_utc(from_), to=_utc(to), kinds=kinds, account_id=account),
+        )
+
+    def iter(
+        self,
+        *,
+        limit: int | None = None,
+        from_: datetime.datetime | None = None,
+        to: datetime.datetime | None = None,
+        kinds: list[str] | None = None,
+        account_id: UUID | str | None = None,
+    ) -> Iterator[ActivityEvent]:
+        """Every event of the feed, page after page, with the same filters."""
+        return paginate(
+            lambda cursor: self.list(
+                limit=limit, cursor=cursor, from_=from_, to=to, kinds=kinds, account_id=account_id
+            )
+        )
+
+
+class _AiPhotos:
+    """The AI-generated photos of the items."""
+
+    def __init__(self, sdk: ControlResell) -> None:
+        self._sdk = sdk
+
+    def offer(self) -> AiPhotoOffer:
+        """What the seller's plan offers for AI photos."""
+        return self._sdk._call(get_ai_photo_offer)  # noqa: SLF001
+
+    def create(self, body: AiPhotoCreateRequest, *, idempotency_key: str | None = None) -> AiPhoto:
+        """Asks for an AI photo."""
+        return self._sdk._call(create_ai_photo, body=body, idempotency_key=_key(idempotency_key))  # noqa: SLF001
+
+    def list(self, item_id: int, *, limit: int | None = None, cursor: str | None = None) -> AiPhotoPage:
+        """One page of the AI photos of an item."""
+        return self._sdk._call(  # noqa: SLF001
+            list_ai_photos, item_id=item_id, **_query(limit=limit, cursor=cursor)
+        )
+
+    def iter(self, item_id: int, *, limit: int | None = None) -> Iterator[AiPhoto]:
+        """Every AI photo of an item, page after page."""
+        return paginate(lambda cursor: self.list(item_id, limit=limit, cursor=cursor))
+
+    def get(self, id: UUID | str) -> AiPhoto:
+        return self._sdk._call(get_ai_photo, id=UUID(str(id)))  # noqa: SLF001
+
+    def keep(self, id: UUID | str, *, idempotency_key: str | None = None) -> AiPhoto:
+        """Keeps an AI photo."""
+        return self._sdk._call(  # noqa: SLF001
+            keep_ai_photo, id=UUID(str(id)), idempotency_key=_key(idempotency_key)
+        )
+
+    def discard(self, id: UUID | str, *, idempotency_key: str | None = None) -> AiPhoto:
+        """Discards an AI photo."""
+        return self._sdk._call(  # noqa: SLF001
+            discard_ai_photo, id=UUID(str(id)), idempotency_key=_key(idempotency_key)
+        )
+
+    def backgrounds(self, *, limit: int | None = None, cursor: str | None = None) -> AiRepublicationBackgroundPage:
+        """One page of the backgrounds an AI republication can use."""
+        return self._sdk._call(  # noqa: SLF001
+            list_ai_republication_backgrounds, **_query(limit=limit, cursor=cursor)
+        )
+
+    def iter_backgrounds(self, *, limit: int | None = None) -> Iterator[AiRepublicationBackground]:
+        """Every background, page after page."""
+        return paginate(lambda cursor: self.backgrounds(limit=limit, cursor=cursor))
+
 
 class _Accounts:
     def __init__(self, sdk: ControlResell) -> None:
@@ -246,6 +525,26 @@ class _Accounts:
 
     def get(self, id: UUID | str) -> Account:
         return self._sdk._call(get_account, id=UUID(str(id)))  # noqa: SLF001
+
+    def delete(self, id: UUID | str, name: str) -> None:
+        """Deletes an account; ``name`` is the account's name, as a confirmation."""
+        self._sdk._call(delete_account, id=UUID(str(id)), name=name)  # noqa: SLF001
+
+    def unlock(self, id: UUID | str) -> None:
+        """Unlocks an account the seller locked."""
+        self._sdk._call(unlock_account, id=UUID(str(id)))  # noqa: SLF001
+
+    def lift_restriction(self, id: UUID | str) -> None:
+        """Lifts the restriction ControlResell put on an account."""
+        self._sdk._call(lift_account_restriction, id=UUID(str(id)))  # noqa: SLF001
+
+    def closet_promotion(self, id: UUID | str) -> ClosetPromotion:
+        """The closet promotion of an account."""
+        return self._sdk._call(get_closet_promotion, id=UUID(str(id)))  # noqa: SLF001
+
+    def set_closet_promotion_auto(self, id: UUID | str, body: ClosetPromotionAutoRequest) -> ClosetPromotion:
+        """Turns the automatic closet promotion of an account on or off."""
+        return self._sdk._call(set_closet_promotion_auto, id=UUID(str(id)), body=body)  # noqa: SLF001
 
     def iter(self, *, limit: int | None = None) -> Iterator[Account]:
         """Every account, page after page."""
@@ -303,6 +602,87 @@ class _Items:
         """Schedules the republication of an item."""
         return self._sdk._call(  # noqa: SLF001
             republish_item, id=id, body=body or RepublishRequest(), idempotency_key=_key(idempotency_key)
+        )
+
+    def delete_listing(self, id: int, listing_id: UUID | str) -> ScheduledAction:
+        """Removes the item's listing from one marketplace account (a scheduled action)."""
+        return self._sdk._call(delete_item_listing, id=id, listing_id=UUID(str(listing_id)))  # noqa: SLF001
+
+    def update_listings(
+        self, id: int, body: UpdateListingsRequest | None = None, *, idempotency_key: str | None = None
+    ) -> ScheduledAction:
+        """Updates the item's listings on the given accounts (every account it is listed on by default)."""
+        return self._sdk._call(  # noqa: SLF001
+            update_item_listings,
+            id=id,
+            body=body or UpdateListingsRequest(),
+            idempotency_key=_key(idempotency_key),
+        )
+
+    def cancel_action(
+        self, id: int, body: CancelActionRequest, *, idempotency_key: str | None = None
+    ) -> CanceledAction:
+        """Cancels a scheduled action of the item."""
+        return self._sdk._call(  # noqa: SLF001
+            cancel_item_action, id=id, body=body, idempotency_key=_key(idempotency_key)
+        )
+
+    def update_platform_listing(self, id: int, platform: str, body: PlatformListingUpdateRequest) -> PlatformListing:
+        """Updates the given fields of the item's listing on one platform (a ``PATCH``)."""
+        return self._sdk._call(update_platform_listing, id=id, platform=platform, body=body)  # noqa: SLF001
+
+    def history(self, id: int, *, limit: int | None = None, cursor: str | None = None) -> ItemHistoryPage:
+        """One page of the history of an item."""
+        return self._sdk._call(list_item_history, id=id, **_query(limit=limit, cursor=cursor))  # noqa: SLF001
+
+    def iter_history(self, id: int, *, limit: int | None = None) -> Iterator[ItemHistoryEntry]:
+        """Every entry of the history of an item, page after page."""
+        return paginate(lambda cursor: self.history(id, limit=limit, cursor=cursor))
+
+    def price_estimation(self, id: int) -> ItemPriceEstimation:
+        """The price estimation of an item."""
+        return self._sdk._call(get_item_price_estimation, id=id)  # noqa: SLF001
+
+    def simulate_price_estimation(self, id: int, body: ItemPriceSimulationRequest) -> ItemPriceEstimation:
+        """The price estimation of an item under the given hypotheses (nothing is saved)."""
+        return self._sdk._call(simulate_item_price_estimation, id=id, body=body)  # noqa: SLF001
+
+    def analyze(
+        self, id: int, body: ItemAnalysisRequest | None = None, *, idempotency_key: str | None = None
+    ) -> ItemAnalysis:
+        """Starts the AI analysis of an item."""
+        return self._sdk._call(  # noqa: SLF001
+            analyze_item, id=id, body=body or ItemAnalysisRequest(), idempotency_key=_key(idempotency_key)
+        )
+
+    def analysis(self, id: int) -> ItemAnalysis:
+        """The AI analysis of an item."""
+        return self._sdk._call(get_item_analysis, id=id)  # noqa: SLF001
+
+    def create_from_photos(
+        self, body: ItemFromPhotosRequest, *, idempotency_key: str | None = None
+    ) -> ItemAnalysis:
+        """Starts the analysis of photos to create an item from them."""
+        return self._sdk._call(  # noqa: SLF001
+            create_item_from_photos, body=body, idempotency_key=_key(idempotency_key)
+        )
+
+    def ai_analysis_settings(self) -> AiAnalysisSettings:
+        return self._sdk._call(get_ai_analysis_settings)  # noqa: SLF001
+
+    def update_ai_analysis_settings(self, body: AiAnalysisSettingsUpdateRequest) -> AiAnalysisSettings:
+        return self._sdk._call(update_ai_analysis_settings, body=body)  # noqa: SLF001
+
+    def simulate_purchase_prices(self, body: PurchasePriceSimulationRequest) -> PurchasePriceSimulation:
+        """What applying purchase prices to items would change (nothing is saved)."""
+        return self._sdk._call(simulate_purchase_prices, body=body)  # noqa: SLF001
+
+    def apply_purchase_prices(
+        self, body: PurchasePriceApplicationRequest, *, idempotency_key: str | None = None
+    ) -> PurchasePriceApplication:
+        """Applies purchase prices to items."""
+        return self._sdk._call(  # noqa: SLF001
+            apply_purchase_prices, body=body, idempotency_key=_key(idempotency_key)
         )
 
     def iter(
@@ -385,6 +765,32 @@ class _Conversations:
             send_offer, id=UUID(str(id)), body=body, idempotency_key=_key(idempotency_key)
         )
 
+    def items(self, id: UUID | str) -> ConversationItemPage:
+        """The items a conversation is about."""
+        return self._sdk._call(list_conversation_items, id=UUID(str(id)))  # noqa: SLF001
+
+    def answer_offer(self, id: UUID | str, offer_id: UUID | str, body: AnswerOfferRequest) -> Message:
+        """Accepts or rejects an offer of the buyer."""
+        return self._sdk._call(  # noqa: SLF001
+            answer_offer, id=UUID(str(id)), offer_id=UUID(str(offer_id)), body=body
+        )
+
+    def set_ai(self, id: UUID | str, body: ConversationAiRequest) -> Conversation:
+        """Turns the AI answers of a conversation on or off."""
+        return self._sdk._call(set_conversation_ai, id=UUID(str(id)), body=body)  # noqa: SLF001
+
+    def request_shipping_extension(
+        self, id: UUID | str, body: ShippingExtensionRequest, *, idempotency_key: str | None = None
+    ) -> ShippingExtension:
+        """Asks for a shipping extension."""
+        return self._sdk._call(  # noqa: SLF001
+            request_shipping_extension, id=UUID(str(id)), body=body, idempotency_key=_key(idempotency_key)
+        )
+
+    def shipping_extension(self, id: UUID | str) -> ShippingExtension:
+        """The shipping extension of a conversation."""
+        return self._sdk._call(get_shipping_extension, id=UUID(str(id)))  # noqa: SLF001
+
     def iter(
         self,
         *,
@@ -453,6 +859,20 @@ class _Orders:
         """One page of the labels still to ship over all the orders, the oldest order first (each names its order)."""
         return self._sdk._call(list_labels_to_ship, **_query(limit=limit, cursor=cursor))  # noqa: SLF001
 
+    def label_settings(self) -> LabelSettings:
+        """The seller's shipping label settings."""
+        return self._sdk._call(get_label_settings)  # noqa: SLF001
+
+    def update_label_settings(self, body: LabelSettingsUpdateRequest) -> LabelSettings:
+        """Updates the shipping label settings."""
+        return self._sdk._call(update_label_settings, body=body)  # noqa: SLF001
+
+    def make_invoice(self, id: UUID | str, *, idempotency_key: str | None = None) -> OrderInvoice:
+        """Makes the invoice of an order."""
+        return self._sdk._call(  # noqa: SLF001
+            make_order_invoice, id=UUID(str(id)), idempotency_key=_key(idempotency_key)
+        )
+
     def iter_labels_to_ship(self, *, limit: int | None = None) -> Iterator[OrderLabel]:
         """Every label still to ship, page after page."""
         return paginate(lambda cursor: self.labels_to_ship(limit=limit, cursor=cursor))
@@ -488,6 +908,12 @@ class _Files:
         ``PUT`` its bytes within 30 minutes (needs ``items:write``)."""
         body = FileUploadRequest(filename=filename, content_type=content_type, size=size)
         return self._sdk._call(upload_file, body=body, idempotency_key=_key(idempotency_key))  # noqa: SLF001
+
+    def import_url(self, url: str, *, idempotency_key: str | None = None) -> File:
+        """Imports a photo already on the web into the library."""
+        return self._sdk._call(  # noqa: SLF001
+            import_file, body=FileImportRequest(url=url), idempotency_key=_key(idempotency_key)
+        )
 
     def get(self, id: UUID | str) -> File:
         """One file of the library, with a signed link to read it; ``status`` is ``PENDING`` until its bytes are stored."""

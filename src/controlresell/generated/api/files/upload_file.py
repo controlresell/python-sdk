@@ -59,11 +59,6 @@ def _parse_response(
 
         return response_403
 
-    if response.status_code == 404:
-        response_404 = ErrorResponse.from_dict(response.json())
-
-        return response_404
-
     if response.status_code == 409:
         response_409 = ErrorResponse.from_dict(response.json())
 
@@ -112,10 +107,11 @@ def sync_detailed(
     its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size`
     bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`,
     `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in
-    `photoIds` of `POST /items` or `PATCH /items/{id}`; an identifier whose bytes were never sent is
-    refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same
-    `Idempotency-Key` returns the same address, so register the file again with a new key once it has
-    expired. Requires `items:write` and an `Idempotency-Key`.
+    `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose
+    bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes:
+    a replay of the same `Idempotency-Key` returns the same address, so register the file again with a
+    new key once it has expired. A photo already on the web: `POST /files/import`. Requires
+    `items:write` and an `Idempotency-Key`.
 
     Args:
         idempotency_key (str):
@@ -153,10 +149,11 @@ def sync(
     its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size`
     bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`,
     `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in
-    `photoIds` of `POST /items` or `PATCH /items/{id}`; an identifier whose bytes were never sent is
-    refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same
-    `Idempotency-Key` returns the same address, so register the file again with a new key once it has
-    expired. Requires `items:write` and an `Idempotency-Key`.
+    `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose
+    bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes:
+    a replay of the same `Idempotency-Key` returns the same address, so register the file again with a
+    new key once it has expired. A photo already on the web: `POST /files/import`. Requires
+    `items:write` and an `Idempotency-Key`.
 
     Args:
         idempotency_key (str):
@@ -189,10 +186,11 @@ async def asyncio_detailed(
     its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size`
     bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`,
     `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in
-    `photoIds` of `POST /items` or `PATCH /items/{id}`; an identifier whose bytes were never sent is
-    refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same
-    `Idempotency-Key` returns the same address, so register the file again with a new key once it has
-    expired. Requires `items:write` and an `Idempotency-Key`.
+    `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose
+    bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes:
+    a replay of the same `Idempotency-Key` returns the same address, so register the file again with a
+    new key once it has expired. A photo already on the web: `POST /files/import`. Requires
+    `items:write` and an `Idempotency-Key`.
 
     Args:
         idempotency_key (str):
@@ -228,10 +226,11 @@ async def asyncio(
     its bytes: an HTTP `PUT` of the file to `uploadUrl`, with the same `Content-Type` and exactly `size`
     bytes as the body, and no `Authorization` header, within 30 minutes. Photos only (`image/jpeg`,
     `image/png`, `image/webp`, `image/heic`, `image/heif`), at most 20 MiB. Then put the identifier in
-    `photoIds` of `POST /items` or `PATCH /items/{id}`; an identifier whose bytes were never sent is
-    refused there (`404 photo_not_found`). The address is valid for 30 minutes: a replay of the same
-    `Idempotency-Key` returns the same address, so register the file again with a new key once it has
-    expired. Requires `items:write` and an `Idempotency-Key`.
+    `photoIds` of `POST /items`, `PATCH /items/{id}` or `POST /items/analysis`; an identifier whose
+    bytes were never sent is refused there (`404 photo_not_found`). The address is valid for 30 minutes:
+    a replay of the same `Idempotency-Key` returns the same address, so register the file again with a
+    new key once it has expired. A photo already on the web: `POST /files/import`. Requires
+    `items:write` and an `Idempotency-Key`.
 
     Args:
         idempotency_key (str):

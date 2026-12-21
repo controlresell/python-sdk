@@ -122,9 +122,13 @@ def sync_detailed(
      Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30
     days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the
     listing and publishes it again from the item it holds, with the same safeguards (republication pace,
-    publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused
-    (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The
-    republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    publication guards). `targetPrice` republishes at that exact price (an amount in the accounts'
+    currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and
+    `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds
+    `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and
+    Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without
+    `accountIds`, every account the item is listed on. The republication runs on the account's browser:
+    read its result on `GET /items/{id}/listings`.
 
     This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use
     case on an item of the seller's stock. To cross-list an item on another account or marketplace
@@ -169,9 +173,13 @@ def sync(
      Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30
     days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the
     listing and publishes it again from the item it holds, with the same safeguards (republication pace,
-    publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused
-    (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The
-    republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    publication guards). `targetPrice` republishes at that exact price (an amount in the accounts'
+    currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and
+    `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds
+    `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and
+    Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without
+    `accountIds`, every account the item is listed on. The republication runs on the account's browser:
+    read its result on `GET /items/{id}/listings`.
 
     This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use
     case on an item of the seller's stock. To cross-list an item on another account or marketplace
@@ -211,9 +219,13 @@ async def asyncio_detailed(
      Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30
     days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the
     listing and publishes it again from the item it holds, with the same safeguards (republication pace,
-    publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused
-    (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The
-    republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    publication guards). `targetPrice` republishes at that exact price (an amount in the accounts'
+    currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and
+    `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds
+    `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and
+    Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without
+    `accountIds`, every account the item is listed on. The republication runs on the account's browser:
+    read its result on `GET /items/{id}/listings`.
 
     This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use
     case on an item of the seller's stock. To cross-list an item on another account or marketplace
@@ -256,9 +268,13 @@ async def asyncio(
      Schedules the republication of one item of the seller's stock, now or at `scheduledAt` (at most 30
     days ahead), exactly as the app and the MCP tool `republish_items` do: ControlResell deletes the
     listing and publishes it again from the item it holds, with the same safeguards (republication pace,
-    publication guards). eBay, Shopify and Etsy do not republish: their accounts are refused
-    (`republish_not_supported`). Without `accountIds`, every account the item is listed on. The
-    republication runs on the account's browser: read its result on `GET /items/{id}/listings`.
+    publication guards). `targetPrice` republishes at that exact price (an amount in the accounts'
+    currency, from 1 to 30000, higher or lower than the current one; it replaces `priceDrop` and
+    `priceVariation`): another currency is refused `currency_mismatch` and a price out of bounds
+    `items_target_price_invalid`, before anything is scheduled. Accounts on eBay, Etsy, Shopify and
+    Vestiaire Collective are never republished: they are refused (`republish_not_supported`). Without
+    `accountIds`, every account the item is listed on. The republication runs on the account's browser:
+    read its result on `GET /items/{id}/listings`.
 
     This API never relays a marketplace's own API (Vinted, eBay…): every write runs a ControlResell use
     case on an item of the seller's stock. To cross-list an item on another account or marketplace

@@ -18,11 +18,13 @@ class Me:
         id (int):
         username (str):
         currency (None | str | Unset):
+        language (None | str | Unset):
     """
 
     id: int
     username: str
     currency: None | str | Unset = UNSET
+    language: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -36,6 +38,12 @@ class Me:
         else:
             currency = self.currency
 
+        language: None | str | Unset
+        if isinstance(self.language, Unset):
+            language = UNSET
+        else:
+            language = self.language
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -46,6 +54,8 @@ class Me:
         )
         if currency is not UNSET:
             field_dict["currency"] = currency
+        if language is not UNSET:
+            field_dict["language"] = language
 
         return field_dict
 
@@ -65,10 +75,20 @@ class Me:
 
         currency = _parse_currency(d.pop("currency", UNSET))
 
+        def _parse_language(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        language = _parse_language(d.pop("language", UNSET))
+
         me = cls(
             id=id,
             username=username,
             currency=currency,
+            language=language,
         )
 
         me.additional_properties = d
